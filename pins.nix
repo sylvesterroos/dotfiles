@@ -31,7 +31,14 @@
   # Upstream fixes the `pins` overlay adds to a package, named by its
   # attribute path. A patch can be dropped once the package's source on tip
   # already contains it.
-  patches = { };
+  patches = {
+    fprintd-suspended-release = {
+      package = [ "fprintd" ];
+      patch = ./patches/fprintd-close-device-after-suspend.patch;
+      reason = "fprintd keeps the device open after a verify is cancelled by suspend, so every claim after resume fails; Goodix MOC readers lack driver suspend support";
+      upstream = "https://gitlab.freedesktop.org/libfprint/fprintd/-/merge_requests/259";
+    };
+  };
 
   # Flake inputs locked to a commit in flake.nix. A pin held back names the
   # upstream commit that fails as `broken`; it can go once upstream moves past
