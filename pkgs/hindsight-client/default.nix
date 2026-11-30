@@ -2,12 +2,12 @@
 { nix-update-script, pythonPackages }:
 pythonPackages.buildPythonPackage rec {
   pname = "hindsight_client";
-  version = "1.2.3";
+  version = "1.3.0";
   pyproject = true;
 
   src = pythonPackages.fetchPypi {
     inherit pname version;
-    hash = "sha256-J2N24Txefgbyv6SsXRD7g2dvYHLtFyrH0mE93rEQ9Gk=";
+    hash = "sha256-5YiN2dzI1IqmJT2a/x/JtH9Lhd3wADwkpR8Nqz0ixvw=";
   };
 
   build-system = [ pythonPackages.hatchling ];
