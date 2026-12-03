@@ -43,5 +43,14 @@
     "bindings": {
       "ctrl-enter": "assistant::InlineAssist"
     }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      // Zed sends Shift+Enter as a bare LF, so a program cannot tell it
+      // apart from Enter. Send the kitty CSI-u report for shift+enter instead.
+      // https://github.com/zed-industries/zed/pull/33859
+      "shift-enter": ["terminal::SendText", "\u001b[13;2u"],
+    },
   }
 ]
