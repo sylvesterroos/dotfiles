@@ -17,6 +17,13 @@ in
       nix.settings = {
         experimental-features = (import "${inputs.self}/flake.nix").nixConfig.experimental-features;
         auto-optimise-store = true;
+        # A substituter that fails must not abort a build the host can do itself.
+        fallback = true;
+        # Nix waits connect-timeout on every substituter attempt, and a tailnet
+        # peer that is off drops the SYN, so bachus would cost 15 s x 5 for every
+        # store path a build cannot find in a public cache.
+        connect-timeout = 3;
+        filetransfer-retry-attempts = 1;
         substituters = [
           "https://devenv.cachix.org"
           "https://nix-community.cachix.org"
