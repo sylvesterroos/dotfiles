@@ -3,8 +3,12 @@
 pkgs: {
   # example = pkgs.callPackage ./example { };
   desktop-back-and-forth = pkgs.callPackage ./desktop-back-and-forth { };
+  forticlient = pkgs.callPackage ./forticlient { };
+  grill-me = pkgs.callPackage ./grill-me { };
   playkeeper = pkgs.callPackage ./playkeeper { };
   proton-drive-cli = pkgs.callPackage ./proton-drive-cli { };
+  socratic-tutor = pkgs.callPackage ./socratic-tutor { };
+  simplify-code = pkgs.callPackage ./simplify-code { };
   usgc-machine-report = pkgs.callPackage ./usgc-machine-report { };
   wine-icon = pkgs.callPackage ./wine-icon { };
   shader-wallpaper = pkgs.kdePackages.callPackage ./shader-wallpaper { };
