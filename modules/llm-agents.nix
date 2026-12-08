@@ -1,5 +1,6 @@
-# What every coding agent shares: the general tools they reach for and the
-# agent vault, an Obsidian vault of clippings synced through bachus.
+# What every coding agent shares: the general tools they reach for, the agent
+# vault, an Obsidian vault of clippings synced through bachus, and the
+# cross-agent skill root ~/.agents/skills.
 let
   packages =
     pkgs: with pkgs; [
@@ -55,6 +56,11 @@ let
     path = "~/.local/share/agent-vault";
     ignorePatterns = [ "(?d).git" ];
   };
+
+  # Skills every agent CLI discovers through its shared user root.
+  skills = {
+    path = "~/.agents/skills";
+  };
 in
 {
   flake.modules.homeManager.base =
@@ -69,10 +75,6 @@ in
       users.users.sylvester.packages = packages pkgs;
     };
 
-  flake.modules.homeManager.desktop.services.syncthing.settings.folders.agent-vault = vault // {
-    devices = [ "server" ];
-  };
-
   flake.modules.nixos.bachus.services.syncthing.settings.folders.agent-vault = vault // {
     devices = [
       "delta"
@@ -80,6 +82,30 @@ in
       "framework"
       "windows-desktop"
       "android"
+    ];
+  };
+
+  flake.modules.homeManager.desktop =
+    { pkgs, ... }:
+    {
+      services.syncthing.settings.folders.agent-vault = vault // {
+        devices = [ "server" ];
+      };
+      services.syncthing.settings.folders.agent-skills = skills // {
+        devices = [ "server" ];
+      };
+
+      my.agentSkills.socratic-tutor = "${pkgs.socratic-tutor}/share/socratic-tutor";
+      my.agentSkills.grill-me = "${pkgs.grill-me}/share/grill-me";
+      my.agentSkills.simplify-code = "${pkgs.simplify-code}/share/simplify-code";
+    };
+
+  flake.modules.nixos.bachus.services.syncthing.settings.folders.agent-skills = skills // {
+    devices = [
+      "delta"
+      "creek"
+      "framework"
+      "windows-desktop"
     ];
   };
 }
