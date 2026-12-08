@@ -12,31 +12,21 @@ let
       llmAgents = llmAgentsFor pkgs;
       hermesPkgs = inputs.llm-agents.inputs.nixpkgs.legacyPackages.${system};
       python = hermesPkgs.python3;
+      # Plugin packages are built against Hermes' interpreter so the wrapper's
+      # HERMES_PYTHON env loads them.
+      pluginPackages = map (path: hermesPkgs.callPackage path { pythonPackages = python.pkgs; }) (
+        [ "${inputs.self}/pkgs/hermes-plugin-hindsight" ] ++ plugins
+      );
     in
-    llmAgents.hermes-agent.overridePythonAttrs (
-      old:
-      let
-        dependencies =
-          old.dependencies
-          ++ map (path: hermesPkgs.callPackage path { pythonPackages = python.pkgs; }) (
-            [ "${inputs.self}/pkgs/hermes-plugin-hindsight" ] ++ plugins
-          )
-          # The hermes-relay plugin, installed in the synced profiles, imports
-          # these beyond Hermes' own dependencies.
-          ++ (with python.pkgs; [
-            segno
-            websocket-client
-          ]);
-        # The CLI and its TUI/gateway subprocesses share these dependencies.
-        originalPython = python.withPackages (_: old.dependencies);
-        runtimePython = python.withPackages (_: dependencies);
-      in
-      {
-        inherit dependencies;
-        makeWrapperArgs = map (
-          arg: if arg == "${originalPython}/bin/python3" then "${runtimePython}/bin/python3" else arg
-        ) old.makeWrapperArgs;
-      }
+    llmAgents.hermes-agent.withPythonPackages (
+      _:
+      pluginPackages
+      # The hermes-relay plugin, installed in the synced profiles, imports
+      # these beyond Hermes' own dependencies.
+      ++ (with python.pkgs; [
+        segno
+        websocket-client
+      ])
     );
 
   env =
