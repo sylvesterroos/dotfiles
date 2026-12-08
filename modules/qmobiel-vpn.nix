@@ -1,12 +1,35 @@
 {
-  flake.modules.homeManager.creek =
-    { lib, pkgs, ... }:
+  flake.modules.homeManager.qmobiel-vpn =
+    { pkgs, ... }:
+    let
+      profile = pkgs.writeText "qmobiel-vpn.xml" ''
+        <forticlient_configuration>
+          <vpn>
+            <sslvpn>
+              <options><enabled>1</enabled></options>
+              <connections>
+                <connection>
+                  <name>Qmobiel</name>
+                  <server>vpn.qmobiel.nl:10443</server>
+                  <sso_enabled>1</sso_enabled>
+                  <use_external_browser>1</use_external_browser>
+                </connection>
+              </connections>
+            </sslvpn>
+          </vpn>
+        </forticlient_configuration>
+      '';
+    in
     {
       home.packages = [
         (pkgs.writeShellScriptBin "qmobiel-vpn" ''
-          VPN_HOST=vpn.qmobiel.nl && VPN_PORT=10443 \
-            && ${lib.getExe pkgs.openfortivpn-webview-qt} "''${VPN_HOST}:''${VPN_PORT}" 2>/dev/null \
-            | sudo ${lib.getExe pkgs.openfortivpn} "''${VPN_HOST}:''${VPN_PORT}" --cookie-on-stdin --pppd-accept-remote
+          if [ "$#" -eq 0 ]; then
+            exec forticlient-gui
+          elif [ "$#" -eq 1 ] && [ "$1" = setup ]; then
+            exec forticlient vpn import ${profile}
+          fi
+          printf 'Usage: qmobiel-vpn [setup]\n' >&2
+          exit 2
         '')
       ];
     };

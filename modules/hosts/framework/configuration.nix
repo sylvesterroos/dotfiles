@@ -17,8 +17,12 @@
         framework
         netbird-on-demand
         programming
+        forticlient
       ];
-      home-manager.users.sylvester.imports = [ config.flake.modules.homeManager.framework ];
+      home-manager.users.sylvester.imports = [
+        config.flake.modules.homeManager.framework
+        config.flake.modules.homeManager.qmobiel-vpn
+      ];
     };
   };
 
@@ -36,6 +40,8 @@
       ];
 
       networking.hostName = "framework";
+
+      services.forticlient.trayAutostart = true;
 
       # Framework's minimum kernel for the 13 Pro is 6.19, above tip's default.
       boot.kernelPackages = pkgs.linuxPackages_latest;
