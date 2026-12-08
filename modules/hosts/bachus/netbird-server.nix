@@ -1,13 +1,8 @@
 # NetBird's control plane. Clients reach management, signal and relay on one
 # public name; the dashboard and its API sit on the personal tailnet. Pocket ID
 # is the identity provider for the dashboard and for client logins.
-#
-# Stable carries every NetBird package and every module except the relay's,
-# which comes from tip. The relay module's manual chapter stays behind:
-# stable's manual has no redirects for its anchors.
 { config, lib, ... }:
 let
-  mv = config.multiverse;
   network = config.netbirdNetwork;
 in
 {
@@ -30,12 +25,6 @@ in
       relaySecret = config.sops.secrets."netbird/relay_auth_secret".path;
     in
     {
-      imports =
-        let
-          relay = import "${mv.tip.path}/nixos/modules/services/networking/netbird/netbird-relay.nix";
-        in
-        [ (lib.setFunctionArgs (args: removeAttrs (relay args) [ "meta" ]) (lib.functionArgs relay)) ];
-
       sops.secrets."netbird/datastore_encryption_key" = { };
       sops.secrets."netbird/relay_auth_secret" = { };
 
