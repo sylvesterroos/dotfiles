@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   flake.modules.nixos.bachus = {
     services.syncthing = {
@@ -44,7 +45,7 @@
 
         folders = {
           "PARA" = {
-            path = "/home/sylvester/PARA";
+            path = config.paraVault;
             devices = [
               "delta"
               "creek"

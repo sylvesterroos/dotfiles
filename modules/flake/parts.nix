@@ -11,6 +11,11 @@
       readOnly = true;
       description = "The shared Multiverse instance used to select package sets.";
     };
+    paraVault = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      description = "Absolute path of the PARA vault; features derive their vault paths from it.";
+    };
     serviceFrom = lib.mkOption {
       type = lib.types.functionTo lib.types.deferredModule;
       readOnly = true;
@@ -31,6 +36,8 @@
   config.systems = [ "x86_64-linux" ];
 
   config.tailnetDomain = "allosaurus-snapper.ts.net";
+
+  config.paraVault = "/home/sylvester/PARA";
 
   config.serviceFrom = import "${inputs.self}/lib/service-from.nix";
 

@@ -1,3 +1,8 @@
+{ config, ... }:
+let
+  # The inner module takes its own `config`, so capture the top-level value here.
+  paraVault = config.paraVault;
+in
 {
   flake.modules.nixos.bachus =
     { config, ... }:
@@ -58,7 +63,7 @@
             flags = mediaFlags;
           };
           "/PARA" = {
-            path = "/home/sylvester/PARA";
+            path = paraVault;
             access.rwmd = [ "sylvester" ];
             flags = homeFlags;
           };
@@ -114,7 +119,7 @@
       # so it can serve and manage existing content. Uses systemd-tmpfiles 'a+'
       # type to set recursive ACLs.
       systemd.tmpfiles.rules = [
-        "a+ /home/sylvester/PARA - - - - u:copyparty:rwx,d:u:copyparty:rwx"
+        "a+ ${paraVault} - - - - u:copyparty:rwx,d:u:copyparty:rwx"
         "a+ /home/sylvester/.local/share/agent-vault - - - - u:copyparty:rwx,d:u:copyparty:rwx"
         "a+ /home/sylvester/Documents - - - - u:copyparty:rwx,d:u:copyparty:rwx"
         "a+ /home/sylvester/Miscellaneous - - - - u:copyparty:rwx,d:u:copyparty:rwx"

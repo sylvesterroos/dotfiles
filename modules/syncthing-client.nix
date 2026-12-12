@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   flake.modules.homeManager.desktop = {
     services.syncthing = {
@@ -23,7 +24,7 @@
 
         folders = {
           "PARA" = {
-            path = "~/PARA";
+            path = config.paraVault;
             devices = [ "server" ];
             ignorePatterns = [ "(?d).git" ];
           };
