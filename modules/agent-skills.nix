@@ -3,8 +3,10 @@
 # rather than symlinked: Autolith does not support symlinked skills, since it
 # only accepts skill directories resolving inside the roots it scans. The copies
 # are read-only and carry frontmatter metadata naming the dotfiles as their
-# source, merged into any metadata mapping the skill already declares, so edits
-# belong in this repository. That block goes only into copies this module makes;
+# source, merged into the metadata mapping the skill already declares. That mapping is
+# written as string-to-string entries, nested keys joined with dots and lists joined
+# with commas, because skill readers require string values. Edits belong in this
+# repository. That block goes only into copies this module makes;
 # skills written directly in the shared root keep their own frontmatter. A host
 # records its copies in ~/.local/state/agent-skills/copied and prunes a removed
 # entry only while its marker is intact, leaving other hosts' copies and user
@@ -22,8 +24,26 @@
       cfg = config.my.agentSkills;
 
       provenance = pkgs.writeText "agent-skill-provenance.awk" ''
-        # Frontmatter provenance for the copies this module makes: adds metadata.managed-by
-        # and metadata.note, merging into a metadata mapping the source already declares.
+        # Frontmatter provenance for the copies this module makes: writes metadata as a
+        # string-to-string mapping, flattening a nested mapping the source declares (keys
+        # joined with dots, lists joined with commas) and adding metadata.managed-by and
+        # metadata.note.
+        function scalar(value,   items, count, i, out) {
+          if (value ~ /^\[.*\]$/) {
+            value = substr(value, 2, length(value) - 2)
+            count = split(value, items, ",")
+            out = ""
+            for (i = 1; i <= count; i++) {
+              gsub(/^[ \t]+|[ \t]+$/, "", items[i])
+              gsub(/^"|"$/, "", items[i])
+              out = out (i > 1 ? ", " : "") items[i]
+            }
+            value = out
+          }
+          gsub(/"/, "'", value)
+          return "\"" value "\""
+        }
+
         { line[NR] = $0 }
 
         END {
@@ -36,6 +56,7 @@
 
           meta = 0
           managed = 0
+          child_indent = 0
           if (close_at) {
             for (i = 2; i < close_at; i++) {
               if (meta == 0 && line[i] ~ /^metadata:/) { meta = i }
@@ -48,36 +69,51 @@
             exit
           }
 
-          indent = "  "
+          entries = 0
+          meta_end = close_at
           if (meta != 0) {
-            if (line[meta] ~ /\{\}[ \t]*$/) {
-              line[meta] = "metadata:"
-            } else if (line[meta] ~ /:[ \t]*$/) {
-              for (j = meta + 1; j < close_at; j++) {
-                if (line[j] ~ /^[ \t]*(#.*)?$/) continue
-                if (line[j] ~ /^[ \t]/) {
-                  match(line[j], /^[ \t]+/)
-                  indent = substr(line[j], 1, RLENGTH)
-                }
-                break
+            depth = 0
+            for (i = meta + 1; i < close_at; i++) {
+              if (line[i] ~ /^[ \t]*$/) continue
+              match(line[i], /^[ \t]*/)
+              indent = RLENGTH
+              if (indent == 0) { meta_end = i; break }
+              if (child_indent == 0) child_indent = indent
+              body = substr(line[i], indent + 1)
+              while (depth > 0 && indent <= path_indent[depth]) depth--
+              colon = index(body, ":")
+              key = substr(body, 1, colon - 1)
+              value = substr(body, colon + 1)
+              sub(/^[ \t]+/, "", value)
+              sub(/[ \t]+$/, "", value)
+              path = (depth > 0 ? path_key[depth] "." : "") key
+              if (value == "") {
+                depth++
+                path_key[depth] = path
+                path_indent[depth] = indent
+                continue
               }
-            } else {
-              printf "%s: metadata uses a flow mapping; dotfiles provenance skipped\n", FILENAME > "/dev/stderr"
-              for (i = 1; i <= NR; i++) print line[i]
-              exit
+              entries++
+              entry[entries] = path ": " scalar(value)
             }
           }
 
+          pad = ""
+          for (i = 1; i <= child_indent; i++) pad = pad " "
+          if (pad == "") pad = "  "
+
           for (i = 1; i <= NR; i++) {
+            if (meta != 0 && i > meta && i < meta_end) continue
             if (meta == 0 && i == close_at) {
               print "metadata:"
-              print "  managed-by: \"~/.dotfiles\""
-              print "  note: \"Copied from the dotfiles on activation. Edit the source there; changes made here are overwritten.\""
+              print pad "managed-by: \"~/.dotfiles\""
+              print pad "note: \"Copied from the dotfiles on activation. Edit the source there; changes made here are overwritten.\""
             }
             print line[i]
             if (meta != 0 && i == meta) {
-              print indent "managed-by: \"~/.dotfiles\""
-              print indent "note: \"Copied from the dotfiles on activation. Edit the source there; changes made here are overwritten.\""
+              for (j = 1; j <= entries; j++) print pad entry[j]
+              print pad "managed-by: \"~/.dotfiles\""
+              print pad "note: \"Copied from the dotfiles on activation. Edit the source there; changes made here are overwritten.\""
             }
           }
         }
