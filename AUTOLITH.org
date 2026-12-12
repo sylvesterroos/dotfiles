@@ -1,0 +1,53 @@
+#+title: Autolith project adaptations
+
+* Purpose
+
+This voluntary file records reusable ways Autolith adapts itself to this
+project. It supplements AGENTS.md and never overrides repository policy, user
+instructions, or capability boundaries. It contains documentation, not
+executable Lisp.
+
+* Project profile
+
+Record project-specific tools, workflows, and recurring friction only when they
+matter to future work.
+
+* Active adaptations
+
+For each adaptation, record its problem, behavior, scope and location,
+verification, and removal condition. State whether it is tracked project work,
+a user-local init.lisp change, or a private image commit.
+
+** Default full command access for channels without a saved mode
+
+- Problem: the durable :permission-mode setting accepts only :ask and :auto, and
+  it is validated when the process configuration is created, before private
+  state and user initialization load. A saved :full-access was dropped silently,
+  so a new channel fell back to :ask and asked for each command the first time.
+  Defining the setting again in init.lisp could not help, because user
+  initialization loads after the configuration exists.
+- Behavior: application--saved-permission-mode returns :full-access when the
+  channel has no stored mode. A channel's build prefers an explicit launch
+  mode, then the saved mode, then the opening client's mode, so unsaved channels
+  start with full access; a per-channel selection still wins and persists. The
+  durable value is :auto in both profiles: it now loads with source :durable and
+  governs pristine sessions and headless runs, which ignore saved channel modes.
+- Scope and location: private image commit 3dd757f0-c9b3-4c03-8b42-bb9eb5dc8d46
+  under ~/.local/share/autolith/image-commits/, replayed at startup over the
+  tracked system in every process. The same artifacts are mirrored into
+  ~/.local/share/autolith-work/image-commits/ with a version 1 pointer at
+  ~/.local/state/autolith-work/current-image-commit.sexp, because that profile
+  has no local mutation-history commit to reference.
+- Verification: an ad-hoc conversation identity with no stored mode yields nil
+  from the channel store and :full-access from the accessor, while the running
+  channel's saved mode is returned unchanged. A fresh configuration reads
+  :auto with source :durable from both preferences files, and the mirrored work
+  commit loads through image-commit--load-directory.
+- Removal condition: drop the commit when upstream offers a durable full-access
+  default, or when the tracked definition changes (replay skips stale
+  definitions on its own).
+
+* Candidates
+
+Record only concrete improvements with evidence of recurring value. Remove
+discarded or obsolete candidates.
