@@ -15,39 +15,34 @@ def l [...args] {
 # Completions
 # mainly pieced together from https://www.nushell.sh/cookbook/external_completers.html
 # carapace completions https://www.nushell.sh/cookbook/external_completers.html#carapace-completer
-# + fix https://www.nushell.sh/cookbook/external_completers.html#err-unknown-shorthand-flag-using-carapace
 # enable the package and integration bellow
-let carapace_completer = {|spans: list<string>|
-    carapace $spans.0 nushell ...$spans | from json | if ($in | default [] | where value == $"($spans | last)ERR" | is-empty) { $in } else { null }
+let carapace_completer = {|place|
+    carapace $place.command.0 nushell ...$place.command | from json
 }
 # some completions are only available through a bridge
 # eg. tailscale
 # https://carapace-sh.github.io/carapace-bin/setup.html#nushell
 $env.CARAPACE_BRIDGES = 'zsh,fish,bash,inshellisense'
+# carapace reports unsupported flags as `<token>ERR`; lenient mode drops them
+# https://www.nushell.sh/cookbook/external_completers.html#err-unknown-shorthand-flag-using-carapace
+$env.CARAPACE_LENIENT = '1'
 # fish completions https://www.nushell.sh/cookbook/external_completers.html#fish-completer
-let fish_completer = {|spans|
-    fish --command $'complete "--do-complete=($spans | str join " ")"' | $"value(char tab)description(char newline)" + $in | from tsv --flexible --no-infer
+let fish_completer = {|place|
+    fish --command $'complete "--do-complete=($place.command | str join " ")"' | $"value(char tab)description(char newline)" + $in | from tsv --flexible --no-infer
 }
-# zoxide completions https://www.nushell.sh/cookbook/external_completers.html#zoxide-completer
-let zoxide_completer = {|spans|
-    $spans | skip 1 | zoxide query -l ...$in | lines | where {|x| $x != $env.PWD }
+# zoxide completions
+# nushell expands alias heads, so `z` arrives here as `__zoxide_z`
+let zoxide_completer = {|place|
+    $place.command | skip 1 | zoxide query -l ...$in | lines | where {|x| $x != $env.PWD }
 }
 # multiple completions
 # the default will be carapace, but you can also switch to fish
-# https://www.nushell.sh/cookbook/external_completers.html#alias-completions
-let multiple_completers = {|spans|
-    ## alias fixer start https://www.nushell.sh/cookbook/external_completers.html#alias-completions
-    let expanded_alias = scope aliases | where name == $spans.0 | get -o 0.expansion
-    let spans = if $expanded_alias != null {
-        $spans | skip 1 | prepend ($expanded_alias | split row ' ' | take 1)
-    } else {
-        $spans
-    }
-    ## alias fixer end
-    match $spans.0 {
+# https://www.nushell.sh/cookbook/external_completers.html#multiple-completer
+let multiple_completers = {|place|
+    match $place.command.0 {
         __zoxide_z | __zoxide_zi => $zoxide_completer
         _ => $carapace_completer
-    } | do $in $spans
+    } | do $in $place
 }
 $env.config = {
     show_banner: true
