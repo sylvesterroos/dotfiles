@@ -34,6 +34,20 @@
             "plugdev"
             "nixadmins"
           ];
+
+          # sylvester pins 100000:65536 for podman, so rikr takes the next range.
+          subUidRanges = [
+            {
+              startUid = 165536;
+              count = 65536;
+            }
+          ];
+          subGidRanges = [
+            {
+              startGid = 165536;
+              count = 65536;
+            }
+          ];
         };
       };
     };
