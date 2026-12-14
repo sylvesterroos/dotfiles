@@ -9,14 +9,14 @@
 pythonPackages.buildPythonPackage {
   # The project name upstream's pyproject.toml declares.
   pname = "hermes-homeassistant";
-  version = "0-unstable-2026-12-07";
+  version = "0-unstable-2026-12-13";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-official-plugins";
-    rev = "e4bebe24b33aabd1680aec8409b6d79699b3a8d0";
-    hash = "sha256-sZegX5HhMG0VNw6Xdi9WFAOn+8ydNqZeO2TsVoZdTV4=";
+    rev = "a42a3b2208a9ea3ab20e9a48b9878ed18a51f9d2";
+    hash = "sha256-Ucxb2vBuHJaYNPhECFtB0U/ioE34E3qocgNnpD1/Zl4=";
   };
   sourceRoot = "source/homeassistant";
 
