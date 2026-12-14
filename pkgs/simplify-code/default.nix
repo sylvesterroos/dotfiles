@@ -9,13 +9,13 @@
 
 stdenvNoCC.mkDerivation {
   pname = "simplify-code";
-  version = "0.23.0";
+  version = "1.0.4";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
-    rev = "v0.23.0";
-    hash = "sha256-PzkocTi9jbkuht4cvpmXu/hTIAUNtE/xyivPoncNq8Y=";
+    rev = "v1.0.4";
+    hash = "sha256-+nMQaz8QX5fsDquer7iZLQ53M09ZlkL/3ZqfyAbo1fY=";
   };
 
   dontBuild = true;
