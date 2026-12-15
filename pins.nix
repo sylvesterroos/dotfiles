@@ -44,10 +44,5 @@
   # upstream commit that fails as `broken`; it can go once upstream moves past
   # it and builds. A pin running ahead of upstream names the fix it carries as
   # `upstream`; it can go once that fix lands.
-  inputs = {
-    linux-wallpaper-engine = {
-      broken = "f52102134ea4205a422eb93cc5550e8568a8d769";
-      reason = "electron-forge vite plugin: `vite_1.default.build` undefined";
-    };
-  };
+  inputs = { };
 }
