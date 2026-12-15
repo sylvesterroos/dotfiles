@@ -19,7 +19,7 @@
     };
 
     disko = {
-      url = "github:nix-community/disko/848faebb3704e5a6a25b39696d87959548deb83f";
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
