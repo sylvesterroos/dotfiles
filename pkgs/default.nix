@@ -3,6 +3,7 @@
 pkgs: {
   # example = pkgs.callPackage ./example { };
   desktop-back-and-forth = pkgs.callPackage ./desktop-back-and-forth { };
+  dbdelve = pkgs.callPackage ./dbdelve { };
   forticlient = pkgs.callPackage ./forticlient { };
   grill-me = pkgs.callPackage ./grill-me { };
   playkeeper = pkgs.callPackage ./playkeeper { };

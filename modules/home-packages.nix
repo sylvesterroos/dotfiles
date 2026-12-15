@@ -27,6 +27,7 @@ in
         ]
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
           commit
+          dbdelve
           dbeaver-bin
           gradia
           krusader
