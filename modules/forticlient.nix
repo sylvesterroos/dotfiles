@@ -217,6 +217,22 @@
         esac
       '';
 
+      # FortiClient's updater recreates /run/forticlient when it starts, dropping
+      # the service_port file confighandler wrote. The GUI opens blank because it
+      # reads its WebSocket port from that file. Restart the scheduler when the
+      # file has been missing longer than a fresh start needs to write it.
+      portGuard = pkgs.writeShellScript "forticlient-port-guard" ''
+        set -eu
+        port=/run/forticlient/service_port
+        [ -s "$port" ] && exit 0
+        "${pkgs.systemd}/bin/systemctl" is-active --quiet forticlient.service || exit 0
+        started=$("${pkgs.systemd}/bin/systemctl" show -p ActiveEnterTimestamp --value forticlient.service)
+        [ -n "$started" ] || exit 0
+        age=$(( $("${pkgs.coreutils}/bin/date" +%s) - $("${pkgs.coreutils}/bin/date" -d "$started" +%s) ))
+        [ "$age" -ge 60 ] || exit 0
+        exec "${pkgs.systemd}/bin/systemctl" restart forticlient.service
+      '';
+
       installer = pkgs.writeShellApplication {
         name = "forticlient-install";
         runtimeInputs = [
@@ -465,6 +481,25 @@
               RestartSec = 5;
               KillMode = "control-group";
               TimeoutStopSec = "15s";
+            };
+          };
+
+          systemd.services.forticlient-port-guard = {
+            description = "Restart FortiClient when its service port file is missing";
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = portGuard;
+            };
+          };
+
+          systemd.timers.forticlient-port-guard = {
+            description = "Watch the FortiClient service port file";
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+              OnBootSec = "2min";
+              OnUnitActiveSec = "30s";
+              AccuracySec = "5s";
+              Unit = "forticlient-port-guard.service";
             };
           };
 
