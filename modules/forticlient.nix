@@ -389,18 +389,6 @@
           description = "The shared FHS runtime used by every FortiClient entry point.";
         };
 
-        gnomeKeyring = {
-          enable = lib.mkOption {
-            type = lib.types.bool;
-            default = true;
-            description = "Enable gnome-keyring for FortiClient's credential keystore.";
-          };
-          pamServices = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            default = [ "login" ];
-            description = "PAM services that unlock gnome-keyring on login.";
-          };
-        };
       };
 
       config = lib.mkMerge [
@@ -479,13 +467,6 @@
               TimeoutStopSec = "15s";
             };
           };
-
-          services.gnome.gnome-keyring.enable = lib.mkIf cfg.gnomeKeyring.enable true;
-          security.pam.services = lib.mkIf cfg.gnomeKeyring.enable (
-            lib.genAttrs cfg.gnomeKeyring.pamServices (_: {
-              enableGnomeKeyring = true;
-            })
-          );
 
           environment.systemPackages = [
             cli
