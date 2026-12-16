@@ -64,6 +64,8 @@ in
           Environment = [
             "AUTOLITH_DIRECTORY_NAME=${profile}"
             "AUTOLITH_COMMAND_NAME=${profile}"
+            # autolith.service starts without an ordering edge on the agent unit.
+            "SSH_AUTH_SOCK=%t/ssh-agent"
           ];
           ExecStart = "${launcher} start";
           ExecStop = "${launcher} stop";
