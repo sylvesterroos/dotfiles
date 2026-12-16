@@ -110,6 +110,12 @@
     # Agent CLIs and apps, updated daily. Follows its own nixpkgs so
     # cache.numtide.com serves the builds.
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # Discord Phoenix, Discord's native desktop client.
+    discord-phoenix = {
+      url = "github:efetutorial/discord-phoenix-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);

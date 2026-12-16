@@ -1,12 +1,10 @@
+{ inputs, ... }:
 {
   flake.modules.homeManager.desktop =
     { pkgs, ... }:
     {
-      home.packages = with pkgs; [
-        (discord.override {
-          withOpenASAR = false;
-          withVencord = true;
-        })
+      home.packages = [
+        inputs.discord-phoenix.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     };
 }
