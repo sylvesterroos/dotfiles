@@ -41,6 +41,18 @@ in
         ];
       };
 
+      nix.registry.mv = {
+        from = {
+          id = "mv";
+          type = "indirect";
+        };
+        to = {
+          type = "github";
+          owner = "fzakaria";
+          repo = "nixpkgs-multiverse";
+        };
+      };
+
       sops.secrets."nix-access-tokens/github.com".sopsFile = "${inputs.self}/secrets/shared.yaml";
 
       sops.templates."nix-access-tokens.conf".content = ''
