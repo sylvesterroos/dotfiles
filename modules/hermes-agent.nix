@@ -18,16 +18,7 @@ let
         [ "${inputs.self}/pkgs/hermes-plugin-hindsight" ] ++ plugins
       );
     in
-    llmAgents.hermes-agent.withPythonPackages (
-      _:
-      pluginPackages
-      # The hermes-relay plugin, installed in the synced profiles, imports
-      # these beyond Hermes' own dependencies.
-      ++ (with python.pkgs; [
-        segno
-        websocket-client
-      ])
-    );
+    llmAgents.hermes-agent.withPythonPackages (_: pluginPackages);
 
   env =
     {

@@ -52,21 +52,16 @@
         }
       ];
 
-      # Hermes on https://bachus.<tailnet>. The ports follow the
-      # hermes-relay plugin's convention, so `hermes pair` detects the TLS
-      # listeners itself and advertises https/wss to the app.
+      # Hermes on https://bachus.<tailnet>: Webapp (Hermes Mobile, Desktop and
+      # the browser) and API server.
       my.tailnet-services.listeners = [
         {
-          port = 10443;
-          target = "http://127.0.0.1:9119"; # dashboard + relay transport
+          port = 443;
+          target = "http://127.0.0.1:9120"; # Webapp
         }
         {
           port = 8642;
           target = "http://127.0.0.1:8642"; # API server
-        }
-        {
-          port = 9119;
-          target = "http://127.0.0.1:9119"; # dashboard + relay transport
         }
       ];
     };
