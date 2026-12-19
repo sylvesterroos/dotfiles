@@ -17,8 +17,34 @@ let
       pluginPackages = map (path: hermesPkgs.callPackage path { pythonPackages = python.pkgs; }) (
         [ "${inputs.self}/pkgs/hermes-plugin-hindsight" ] ++ plugins
       );
+      base = llmAgents.hermes-agent;
+      # Same environment the wrapper gets; the install stamp names its site
+      # directory so Hermes' package manager can check plugin requirements
+      # against the Nix closure instead of refusing the install.
+      pythonEnv = python.withPackages (
+        ps:
+        base.unwrapped.dependencies
+        ++ builtins.concatMap (name: base.unwrapped.optional-dependencies.${name}) base.extras
+        ++ pluginPackages
+      );
+      unwrapped = base.unwrapped.overridePythonAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          ${python.interpreter} -c ${pkgs.lib.escapeShellArg ''
+            import json, os, sys
+            path = sys.argv[1]
+            data = json.load(open(path))
+            data["pythonPath"] = sys.argv[2:]
+            os.chmod(path, 0o644)
+            open(path, "w").write(json.dumps(data))
+          ''} "$out/${python.sitePackages}/install-stamp.json" "$out/${python.sitePackages}" "${pythonEnv}/${python.sitePackages}"
+        '';
+      });
     in
-    llmAgents.hermes-agent.withPythonPackages (_: pluginPackages);
+    base.override {
+      extras = base.extras;
+      hermes-agent-unwrapped = unwrapped;
+      extraPythonPackages = _: pluginPackages;
+    };
 
   env =
     {
@@ -119,33 +145,65 @@ in
       home.sessionVariables = hermes.sessionVariables;
     };
 
-  # `hermes gateway install` writes the gateway unit with an FHS PATH. The
-  # gateway launches MCP servers (`nix run …`) with that PATH, so this drop-in
-  # gives it the user's NixOS tools; the installer rewrites only the unit file.
+  # The gateway unit lives in Nix so a Hermes update cannot leave the running
+  # service on an old store path. `hermes gateway install` writes the same
+  # shape into ~/.config, which would shadow this unit and re-freeze the path.
   flake.modules.nixos.hermes-gateway =
-    { config, pkgs, ... }:
+    { config, lib, pkgs, ... }:
     let
       hermes = hermesFor {
         inherit pkgs;
         inherit (config.my.hermes-agent) plugins;
       };
+      hermesHome = "/home/sylvester/.hermes";
+      sitePackages = "${hermes.unwrapped}/${hermes.unwrapped.python.sitePackages}";
+      gatewayHook =
+        module:
+        pkgs.writeShellScript "hermes-gateway-${lib.removePrefix "gateway." module}" ''
+          exec ${hermes.pythonEnv}/bin/python3 -I -c ${lib.escapeShellArg ''
+            import runpy, sys
+            sys.path.insert(0, ${builtins.toJSON sitePackages})
+            runpy.run_module(${builtins.toJSON module}, run_name="__main__", alter_sys=True)
+          ''}
+        '';
     in
     {
       systemd.user.services.hermes-gateway = {
-        overrideStrategy = "asDropin";
-        # The `bin/hermes` wrapper exports these; the installed unit skips it.
+        description = "Hermes Agent Gateway - Messaging Platform Integration";
+        wantedBy = [ "default.target" ];
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        restartTriggers = [ hermes ];
         environment = {
-          HERMES_BUNDLED_PLUGINS = "${hermes}/share/hermes/plugins";
-          HERMES_BUNDLED_SKILLS = "${hermes}/share/hermes/skills";
-          HERMES_BUNDLED_LOCALES = "${hermes}/share/hermes/locales";
+          HERMES_HOME = hermesHome;
+          HERMES_SUPERVISED_CHILD = "1";
         };
-        # Each entry contributes its bin directory.
+        # Each entry contributes its bin directory; Hermes' wrapper puts Node
+        # in front of it.
         path = [
           "/run/wrappers"
           "/etc/profiles/per-user/%u"
           "/run/current-system/sw"
           "%h/.local"
         ];
+        serviceConfig = {
+          Type = "simple";
+          ExecStart = "${hermes}/bin/hermes gateway run";
+          WorkingDirectory = hermesHome;
+          Restart = "always";
+          RestartSec = 5;
+          RestartForceExitStatus = 75;
+          SuccessExitStatus = 75;
+          RestartPreventExitStatus = 78;
+          KillMode = "mixed";
+          KillSignal = "SIGTERM";
+          ExecReload = "/bin/kill -USR1 $MAINPID";
+          ExecStop = "${gatewayHook "gateway.systemd_stop_mark"}";
+          ExecStopPost = "${gatewayHook "gateway.cgroup_cleanup"}";
+          TimeoutStopSec = 70;
+          StandardOutput = "journal";
+          StandardError = "journal";
+        };
       };
     };
 
