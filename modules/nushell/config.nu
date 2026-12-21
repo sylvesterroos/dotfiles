@@ -88,6 +88,10 @@ $env.config = {
     use_kitty_protocol: true
     buffer_editor: "hx"
     history: {file_format: "sqlite", isolation: true}
+    auto_pairs: {
+        enable: true
+        also: {in_string: ["()", "[]", "{}"]}
+    }
     completions: {
         case_sensitive: false
         quick: true
