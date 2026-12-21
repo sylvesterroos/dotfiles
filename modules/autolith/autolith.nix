@@ -41,6 +41,19 @@ in
     { lib, pkgs, ... }:
     let
       launcher = "%h/.nix-profile/bin/autolith";
+      # A server already running, for example from the CLI, satisfies the
+      # unit without spawning a second one.
+      startScript = pkgs.writeShellScript "autolith-start" ''
+        set -eu
+        launcher=$1
+        shift
+        # Autolith holds server.lock with an fcntl record lock.
+        lock="''${XDG_STATE_HOME:-$HOME/.local/state}/''${AUTOLITH_DIRECTORY_NAME:-autolith}/world/endpoints/server.lock"
+        if [ -e "$lock" ] && ! ${lib.getExe' pkgs.util-linux "flock"} --nonblock --fcntl "$lock" true; then
+          exit 0
+        fi
+        exec "$launcher" "$@"
+      '';
     in
     {
       home.packages = [
@@ -67,7 +80,7 @@ in
             # autolith.service starts without an ordering edge on the agent unit.
             "SSH_AUTH_SOCK=%t/ssh-agent"
           ];
-          ExecStart = "${launcher} start";
+          ExecStart = "${startScript} ${launcher} start";
           ExecStop = "${launcher} stop";
           TimeoutStartSec = "60s";
           TimeoutStopSec = "10s";
