@@ -87,6 +87,7 @@ $env.config = {
     show_banner: true
     use_kitty_protocol: true
     buffer_editor: "hx"
+    history: {file_format: "sqlite", isolation: true}
     completions: {
         case_sensitive: false
         quick: true
