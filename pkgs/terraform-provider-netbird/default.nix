@@ -17,6 +17,10 @@ in
   homepage = "https://registry.terraform.io/providers/netbirdio/netbird";
 }).overrideAttrs
   (old: {
+    # mkProvider binds `src` and `version` inside nixpkgs, out of the flake
+    # source nix-update requires; rebind both here so their positions point
+    # into this file and updates can rewrite it.
+    inherit (old) src version;
     passthru = old.passthru // {
       updateScript = nix-update-script { extraArgs = [ "--flake" ]; };
     };
