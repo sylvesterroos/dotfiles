@@ -9,6 +9,7 @@
 ## Updates
 - `flake.lock`: `nh os <action> --update`. `nu pins.nu` prints which `pins.nix` entries can be dropped; `.github/workflows/report-pins.yml` runs the same report weekly and on pushes touching the lock or pins, and keeps one issue open while any pin reports something other than keep
 - Packages in `pkgs/`: a weekly workflow, `.github/workflows/update-packages.yml`, runs `nix-update --use-update-script` on every package that declares `passthru.updateScript` and opens one pull request per package once every package builds. A package's update rule lives in its `updateScript`; most use `nix-update-script { extraArgs = [ "--flake" ... ]; }`
+- Issues and pull requests these workflows open are for automation, not conversation: don't comment on them; read the report and act on its content
 
 ## Pins
 `pins.nix` holds every package held back or patched ahead of upstream, with the reason and upstream link: nixpkgs packages served from an older revision, upstream fixes added to a package, and flake inputs locked to a commit. Modules use plain package names; the `pins` overlay swaps in the pinned build and applies the patches, which live in `patches/`.
