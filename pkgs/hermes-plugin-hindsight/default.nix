@@ -8,14 +8,14 @@
 }:
 pythonPackages.buildPythonPackage rec {
   pname = "hermes-plugin-hindsight";
-  version = "2.0.0";
+  version = "2.1.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "vectorize-io";
     repo = "hindsight";
     tag = "integrations/hermes/v${version}";
-    hash = "sha256-7eG12P7synJxuxZ4Dg/resCmoM+mLFcGiKjnOwOuCYQ=";
+    hash = "sha256-mZgobRt+VoReLJkfUmFLlfNMkzLLlx5W0sXX18Ej8RY=";
   };
   sourceRoot = "source/hindsight-integrations/hermes";
 
