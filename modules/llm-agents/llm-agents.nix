@@ -119,6 +119,7 @@ in
       "creek"
       "framework"
       "windows-desktop"
+      "android"
     ];
   };
 
@@ -148,6 +149,7 @@ in
       "creek"
       "framework"
       "windows-desktop"
+      "android"
     ];
   };
 }
