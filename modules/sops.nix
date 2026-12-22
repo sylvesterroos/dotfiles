@@ -28,10 +28,15 @@
       };
     };
 
-  # Editing secrets takes a FIDO2 key; see .sops.yaml.
+  # Editing secrets takes a FIDO2 key; see .sops.yaml. The identity file holds
+  # only the plugin's magic identity; the HMAC secret stays on the token.
   flake.modules.nixos.desktop =
     { pkgs, ... }:
     {
       environment.systemPackages = [ pkgs.age-plugin-fido2-hmac ];
     };
+
+  flake.modules.homeManager.desktop = {
+    xdg.configFile."sops/age/keys.txt".text = "AGE-PLUGIN-FIDO2-HMAC-1VE5KGMEJ945X6CTRM2TF76\n";
+  };
 }
