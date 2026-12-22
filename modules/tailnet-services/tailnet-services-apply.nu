@@ -7,7 +7,7 @@ def serve-until-up [args: list<string>] {
     # bounded retry instead of systemd Restart (Type=oneshot forbids it).
     mut attempts = 12
     loop {
-        let result = (do { tailscale serve ...$args } | complete)
+        let result = do { tailscale serve ...$args } | complete
         if $result.exit_code == 0 {
             print ($result.stdout | str trim)
             return
@@ -23,7 +23,7 @@ def serve-until-up [args: list<string>] {
     }
 }
 def advertise-or-die [service: string] {
-    let result = (do { tailscale serve advertise $service } | complete)
+    let result = do { tailscale serve advertise $service } | complete
     if $result.exit_code == 0 {
         print ($result.stdout | str trim)
     } else {
@@ -32,21 +32,21 @@ def advertise-or-die [service: string] {
         exit 1
     }
 }
-let config = (open --raw $env.CONFIG_JSON | from json)
+let config = open --raw $env.CONFIG_JSON | from json
 let services = $config.services
 let listeners = $config.listeners
-let declared = ($services | each {|s| $"svc:($s.name)" })
-let declared_ports = ($listeners | each {|l| $l.port | into string })
+let declared = $services | each {|s| $"svc:($s.name)" }
+let declared_ports = $listeners | each {|l| $l.port | into string }
 # The Nix lists are the source of truth: serve configs accumulate in tailscaled
 # state, so anything currently configured but absent from the lists is stale
 # and gets cleared before the declared config is (re)applied.
-let stale = (do { tailscale serve status --json } | complete)
+let stale = do { tailscale serve status --json } | complete
 if $stale.exit_code != 0 {
     print -e $"tailscale serve status --json failed: ($stale.stderr | str trim)"
     exit $stale.exit_code
 }
-let live_status = ($stale.stdout | from json)
-let live = ($live_status | get Services? | default {})
+let live_status = $stale.stdout | from json
+let live = $live_status | get Services? | default {}
 for name in ($live | columns) {
     if $name not-in $declared {
         print $"Clearing stale config for ($name)"
@@ -67,8 +67,7 @@ for l in $listeners {
     # port so a differently-shaped leftover can't make the apply fail.
     do { tailscale serve --https=($l.port) off } | complete | ignore
     serve-until-up [
-        "--bg"
-        $"--https=($l.port)"
+        "--bg" $"--https=($l.port)"
         $l.target
     ]
 }
@@ -85,16 +84,14 @@ for s in $services {
     # the same listener.
     for r in $s.routes {
         serve-until-up [
-            "--service"
-            $"svc:($s.name)"
-            "--https=443"
-            $"--set-path=($r.path)"
+            "--service" $"svc:($s.name)"
+            "--https=443" $"--set-path=($r.path)"
             $r.target
         ]
     }
     advertise-or-die $"svc:($s.name)"
 }
-let status_result = (do { tailscale serve status --json } | complete)
+let status_result = do { tailscale serve status --json } | complete
 if $status_result.exit_code != 0 {
     exit $status_result.exit_code
 }

@@ -15,7 +15,7 @@ def children [folder: string, type: string] {
 }
 # Creates each missing folder of the remote path below the Drive root.
 let root = "/my-files"
-let segments = ($env.REMOTE | path relative-to $root | path split)
+let segments = $env.REMOTE | path relative-to $root | path split
 for segment in ($segments | enumerate) {
     let parent = ([
         $root
@@ -25,9 +25,21 @@ for segment in ($segments | enumerate) {
         drive filesystem create-folder $parent $segment.item
     }
 }
-let settled = (ls $env.BACKUPS | where type == file and ($it.name | str ends-with ".tar") and modified < ((date now) - 1hr) | get name)
+let settled = (
+    ls $env.BACKUPS
+    | where type == file and ($it.name | str ends-with ".tar") and modified < ((date now) - 1hr)
+    | get name
+)
 if ($settled | is-not-empty) {
-    drive filesystem upload --file-conflict-strategy skip --skip-thumbnails ...$settled $env.REMOTE
+    (drive
+        filesystem
+        upload
+        --file-conflict-strategy
+        skip
+        --skip-thumbnails
+        ...$settled
+        $env.REMOTE
+    )
 }
 # Age is the archive's own mtime, which upload records as the claimed
 # modification time; the node's creationTime is when Drive received it.
@@ -35,10 +47,13 @@ let expired = (
     children $env.REMOTE file | sort-by activeRevision.claimedModificationTime --reverse | skip ($env.KEEP | into int) | each {|node| $env.REMOTE | path join $node.name.value }
 )
 if ($expired | is-not-empty) {
-    let failed = (drive filesystem trash --json ...$expired | from json | where not ok | get uid)
+    let failed = (
+        drive filesystem trash --json ...$expired
+        | from json
+        | where not ok
+        | get uid
+    )
     if ($failed | is-not-empty) {
-        error make {
-            msg: $"trash failed for nodes: ($failed | str join ', ')"
-        }
+        error make {msg: $"trash failed for nodes: ($failed | str join ', ')"}
     }
 }

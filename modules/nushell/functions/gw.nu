@@ -18,14 +18,14 @@ def --env gw [] {
     let worktrees = parse-worktrees
     let selected = try {
         $worktrees | input list --fuzzy --display branch "Select worktree:"
-    } catch {|err| match ($err.json | from json | get code?) {
-        "nu::shell::io::interrupted" => { return }
-        _ => {
-            error make {
-                msg: $err.msg
+    } catch {|err|
+        match ($err.json | from json | get code?) {
+            "nu::shell::io::interrupted" => { return }
+            _ => {
+                error make {msg: $err.msg}
             }
         }
-    } }
+    }
     cd $selected.worktree
 }
 # Add a new git worktree from a local or remote branch
@@ -35,9 +35,7 @@ def --env "gw add" [--base: string = develop] {
     let worktrees = parse-worktrees
     let base = $worktrees | where branch == $base | first
     if ($base | is-empty) {
-        error make {
-            msg: $"No ($base) worktree found"
-        }
+        error make {msg: $"No ($base) worktree found"}
     }
     let remote_branches = git branch -r | lines | str trim | where { $in !~ 'HEAD' } | each { str replace -r '^origin/' '' }
     let local_branches = git branch | lines | str trim | where { $in != "" } | each { str replace -r '^[*+]\s+' '' }
@@ -45,14 +43,14 @@ def --env "gw add" [--base: string = develop] {
     let branches = $remote_branches | append $local_branches | append ($existing_worktrees | get branch) | where { $in != "" } | uniq | sort
     let selected = try {
         $branches | input list --fuzzy "Select branch:"
-    } catch {|err| match ($err.json | from json | get code?) {
-        "nu::shell::io::interrupted" => { return }
-        _ => {
-            error make {
-                msg: $err.msg
+    } catch {|err|
+        match ($err.json | from json | get code?) {
+            "nu::shell::io::interrupted" => { return }
+            _ => {
+                error make {msg: $err.msg}
             }
         }
-    } }
+    }
     if ($selected | is-empty) { return }
     let existing = $existing_worktrees | where branch == $selected
     if not ($existing | is-empty) {
@@ -101,14 +99,14 @@ def "gw prune" [] {
     print ($stale | select worktree branch status)
     let confirm = try {
         input "Delete these worktrees? [y/N] " | str trim | str lowercase
-    } catch {|err| match ($err.json | from json | get code?) {
-        "nu::shell::io::interrupted" => { return }
-        _ => {
-            error make {
-                msg: $err.msg
+    } catch {|err|
+        match ($err.json | from json | get code?) {
+            "nu::shell::io::interrupted" => { return }
+            _ => {
+                error make {msg: $err.msg}
             }
         }
-    } }
+    }
     match $confirm {
         "y" => { }
         _ => {

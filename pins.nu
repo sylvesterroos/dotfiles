@@ -36,13 +36,16 @@ def group-outputs [] {
 }
 def cached [out: string] {
     let hash = $out | path basename | str substring 0..31
-    (http get --full --allow-errors $"https://cache.nixos.org/($hash).narinfo" | get status) == 200
+    (
+        http get --full --allow-errors $"https://cache.nixos.org/($hash).narinfo"
+        | get status
+    ) == 200
 }
 def check-nixpkgs [links: record] {
     group-outputs | items { |group, outputs|
     let packages = $outputs.packages
-    let unjudged = $packages | where { |p| not $p.derivation } | get name
-    let missing = $packages | where { |p| $p.out == null or not (cached $p.out) } | get name
+    let unjudged = $packages | where {|p| not $p.derivation } | get name
+    let missing = $packages | where {|p| $p.out == null or not (cached $p.out) } | get name
     if ($unjudged | is-not-empty) {
       let url = $links | get $group
       if (upstream-state $url) == "fixed" {
@@ -142,14 +145,16 @@ def upstream-state [url: string] {
     if $fixed { "fixed" } else { "ended" }
 }
 # A kept pin whose upstream link has ended needs a new link to wait on.
-def relink [links: record] { each { |row|
+def relink [links: record] {
+    each { |row|
         let url = $links | get --optional $row.pin
         if $row.verdict == "keep" and $url != null and (upstream-state $url) == "ended" {
             $row | merge { verdict: "RELINK", detail: $"($url) closed without the fix; find its successor · ($row.detail)" }
         } else {
             $row
         }
-    } }
+    }
+}
 # One verdict per pin.
 def report [] {
     cd $root
