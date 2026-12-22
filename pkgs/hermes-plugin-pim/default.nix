@@ -2,7 +2,10 @@
 # contacts, packaged so Hermes finds them through the `hermes_agent.plugins`
 # entry point once the package is on PYTHONPATH.
 { pythonPackages }:
-pythonPackages.buildPythonPackage {
+# Vendored: the source lives in this repository, so nothing upstream can
+# update it. Drop the default updateScript buildPythonPackage attaches,
+# which cannot work on a local src and fails the weekly update workflow.
+(pythonPackages.buildPythonPackage {
   pname = "hermes-pim";
   version = "0.1.0";
   pyproject = true;
@@ -12,4 +15,7 @@ pythonPackages.buildPythonPackage {
   build-system = [ pythonPackages.setuptools ];
 
   nativeCheckInputs = [ pythonPackages.pytestCheckHook ];
-}
+}).overrideAttrs
+  (old: {
+    passthru = builtins.removeAttrs (old.passthru or { }) [ "updateScript" ];
+  })
