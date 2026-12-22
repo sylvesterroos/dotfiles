@@ -100,6 +100,11 @@ in
     { pkgs, ... }:
     {
       home.packages = packages pkgs;
+
+      # A mailbox change stops for a yes first: sending, deleting, trashing,
+      # moving. --yes is the express permission, and the api scope keeps a
+      # raw request from slipping around the mail one.
+      home.sessionVariables.PROTON_CONFIRM = "mail:mutations,api:mutations";
     };
 
   flake.modules.nixos.without-home-manager =
