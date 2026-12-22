@@ -1,5 +1,5 @@
-# The socratic-tutor skill from janestreet/agent_skills. modules/llm-agents.nix
-# links it into the shared agent skill root.
+# The socratic-tutor skill from janestreet/agent_skills.
+# modules/llm-agents/llm-agents.nix links it into the shared agent skill root.
 {
   lib,
   stdenvNoCC,

@@ -1,5 +1,5 @@
 # The simplify-code skill from NousResearch/hermes-agent, which ships it in its base
-# skill set. modules/llm-agents.nix copies it into the shared agent skill root.
+# skill set. modules/llm-agents/llm-agents.nix copies it into the shared agent skill root.
 {
   lib,
   stdenvNoCC,

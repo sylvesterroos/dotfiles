@@ -1,5 +1,5 @@
 # The grill-me skill from NousResearch/hermes-agent, which ships it as an optional
-# skill. modules/llm-agents.nix links it into the shared agent skill root.
+# skill. modules/llm-agents/llm-agents.nix links it into the shared agent skill root.
 {
   lib,
   stdenvNoCC,
