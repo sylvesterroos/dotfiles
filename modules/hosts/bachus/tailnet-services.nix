@@ -37,6 +37,17 @@
           routes."/" = "http://127.0.0.1:8384";
         }
         {
+          # Hermes for every device on the tailnet: the webapp (Hermes
+          # Mobile, Desktop and the browser) at the root, the
+          # OpenAI-compatible API server under /api-server (the mount path
+          # is stripped, so /api-server/v1/... reaches it as /v1/...).
+          name = "hermes-agent";
+          routes = {
+            "/" = "http://127.0.0.1:9120";
+            "/api-server" = "http://127.0.0.1:8642";
+          };
+        }
+        {
           # Hermes memory for every device on the tailnet: the control plane
           # UI at the root, the API under /memory (HINDSIGHT_API_BASE_PATH).
           name = "hindsight";
@@ -49,19 +60,6 @@
           name = "playkeeper";
           # The panel speaks only TLS, with its own self-signed certificate.
           routes."/" = "https+insecure://127.0.0.1:8444";
-        }
-      ];
-
-      # Hermes on https://bachus.<tailnet>: Webapp (Hermes Mobile, Desktop and
-      # the browser) and API server.
-      my.tailnet-services.listeners = [
-        {
-          port = 443;
-          target = "http://127.0.0.1:9120"; # Webapp
-        }
-        {
-          port = 8642;
-          target = "http://127.0.0.1:8642"; # API server
         }
       ];
     };
