@@ -101,17 +101,13 @@
           # the control plane at the root. The proxy strips the prefix, so
           # local clients keep using http://127.0.0.1:8888/v1.
           HINDSIGHT_API_BASE_PATH = "/memory";
+          # Use Hindsight's default model on OpenRouter by only specifying the provider
           HINDSIGHT_API_LLM_PROVIDER = "openrouter";
-          HINDSIGHT_API_LLM_MODEL = "openai/gpt-6-luna";
-          # Reflection also drives mental model refreshes.
-          HINDSIGHT_API_REFLECT_LLM_MODEL = "anthropic/claude-haiku-5.5";
           # Neither model's OpenRouter endpoints accept a temperature, and
           # Hindsight asks OpenRouter to require every parameter it sends.
           HINDSIGHT_API_LLM_TEMPERATURE = "none";
+          # Use Hindsight's default model on OpenRouter by only specifying the provider
           HINDSIGHT_API_RERANKER_PROVIDER = "openrouter";
-          # Gather facts between the daily consolidation runs.
-          HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION = "false";
-          HINDSIGHT_API_CONSOLIDATION_LLM_BATCH_SIZE = "16";
           HINDSIGHT_API_WORKER_ID = config.networking.hostName;
           # The host PostgreSQL serves other services too, within its 100
           # connections. Hindsight's default pool of 100 takes them all during
