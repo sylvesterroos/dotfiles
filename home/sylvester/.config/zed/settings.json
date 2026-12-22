@@ -15,29 +15,6 @@
     },
   },
   "diff_view_style": "split",
-  "agent_servers": {
-    "Hermes (forge)": {
-      "default_mode": "accept_edits",
-      "type": "custom",
-      "command": "forge",
-      "args": [
-        "acp"
-      ]
-    },
-    "opencode": {
-      "default_config_options": {
-        "effort": "high",
-        "model": "opencode-go/glm-5.2"
-      },
-      "type": "registry"
-    },
-    "codex-acp": {
-      "default_config_options": {
-        "reasoning_effort": "low",
-      },
-      "type": "registry",
-    },
-  },
   "tab_bar": {
     "show_pinned_tabs_in_separate_row": true,
   },
@@ -143,8 +120,8 @@
       "model": "go/deepseek-v4-flash",
     },
     "commit_message_model": {
-      "provider": "opencode",
-      "model": "go/deepseek-v4-flash",
+      "provider": "openrouter",
+      "model": "~deepseek/deepseek-flash-latest",
     },
     "model_parameters": [],
   },
