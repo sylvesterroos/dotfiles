@@ -1,6 +1,8 @@
 # What every coding agent shares: the general tools they reach for, the agent
 # vault, an Obsidian vault of clippings synced through bachus, and the
-# cross-agent skill root ~/.agents/skills.
+# cross-agent skill root ~/.agents/skills. The pstack skills are vendored
+# under skills/ beside this module, copied from the pstack plugin
+# (cursor/plugins) at the pinned revision recorded in skills/README.md.
 let
   packages =
     pkgs: with pkgs; [
@@ -61,6 +63,37 @@ let
   skills = {
     path = "~/.agents/skills";
   };
+
+  # pstack skills vendored from the pinned upstream tree under ./skills.
+  pstackSkills = [
+    "architect"
+    "arena"
+    "benchmark-checklist"
+    "blast-radius"
+    "bro"
+    "correct"
+    "how"
+    "in-your-own-words"
+    "interrogate"
+    "principle-attack-the-premise"
+    "principle-boundary-discipline"
+    "principle-encode-lessons-in-structure"
+    "principle-foundational-thinking"
+    "principle-make-operations-idempotent"
+    "principle-model-the-domain"
+    "principle-never-block-on-the-human"
+    "principle-outcome-oriented-execution"
+    "principle-prove-it-works"
+    "principle-redesign-from-first-principles"
+    "principle-separate-before-serializing-shared-state"
+    "principle-subtract-before-you-add"
+    "principle-test-behavior-not-implementation"
+    "sharpen"
+    "show-me-your-work"
+    "tdd"
+    "technical-writing"
+    "unslop"
+  ];
 in
 {
   flake.modules.homeManager.base =
@@ -81,12 +114,11 @@ in
       "creek"
       "framework"
       "windows-desktop"
-      "android"
     ];
   };
 
   flake.modules.homeManager.desktop =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       services.syncthing.settings.folders.agent-vault = vault // {
         devices = [ "server" ];
@@ -95,9 +127,14 @@ in
         devices = [ "server" ];
       };
 
-      my.agentSkills.socratic-tutor = "${pkgs.socratic-tutor}/share/socratic-tutor";
-      my.agentSkills.grill-me = "${pkgs.grill-me}/share/grill-me";
-      my.agentSkills.simplify-code = "${pkgs.simplify-code}/share/simplify-code";
+      my.agentSkills = lib.mkMerge [
+        {
+          socratic-tutor = "${pkgs.socratic-tutor}/share/socratic-tutor";
+          grill-me = "${pkgs.grill-me}/share/grill-me";
+          simplify-code = "${pkgs.simplify-code}/share/simplify-code";
+        }
+        (lib.genAttrs pstackSkills (name: ./skills/${name}))
+      ];
     };
 
   flake.modules.nixos.bachus.services.syncthing.settings.folders.agent-skills = skills // {
