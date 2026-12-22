@@ -18,31 +18,9 @@ let
         [ "${inputs.self}/pkgs/hermes-plugin-hindsight" ] ++ plugins
       );
       base = llmAgents.hermes-agent;
-      # Same environment the wrapper gets; the install stamp names its site
-      # directory so Hermes' package manager can check plugin requirements
-      # against the Nix closure instead of refusing the install.
-      pythonEnv = python.withPackages (
-        ps:
-        base.unwrapped.dependencies
-        ++ builtins.concatMap (name: base.unwrapped.optional-dependencies.${name}) base.extras
-        ++ pluginPackages
-      );
-      unwrapped = base.unwrapped.overridePythonAttrs (old: {
-        postInstall = (old.postInstall or "") + ''
-          ${python.interpreter} -c ${pkgs.lib.escapeShellArg ''
-            import json, os, sys
-            path = sys.argv[1]
-            data = json.load(open(path))
-            data["pythonPath"] = sys.argv[2:]
-            os.chmod(path, 0o644)
-            open(path, "w").write(json.dumps(data))
-          ''} "$out/${python.sitePackages}/install-stamp.json" "$out/${python.sitePackages}" "${pythonEnv}/${python.sitePackages}"
-        '';
-      });
     in
     base.override {
       extras = base.extras;
-      hermes-agent-unwrapped = unwrapped;
       extraPythonPackages = _: pluginPackages;
     };
 
@@ -149,7 +127,12 @@ in
   # service on an old store path. `hermes gateway install` writes the same
   # shape into ~/.config, which would shadow this unit and re-freeze the path.
   flake.modules.nixos.hermes-gateway =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       hermes = hermesFor {
         inherit pkgs;
