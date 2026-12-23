@@ -21,6 +21,10 @@ were changed to keep the method intact while working in any harness:
   instead of Cursor model slugs and the `pstack-models.mdc` routing file.
 - **interrogate**: the same treatment for its model-selection line, which
   pointed at the `interrogate reviewers` line of `pstack-models.mdc`.
+  Its description triggers are broadened locally to the review moments
+  that occur in practice (review and re-review requests, review-fix
+  loops, and the check before calling non-trivial work done); the
+  concrete routing list lives in Autolith global fact 329LC83.
 - **show-me-your-work**: the transcript-audit step names Cursor's
   `agent-transcripts` layout and is generalized to "wherever this harness
   keeps the record of this conversation". The poteto-mode subagent
