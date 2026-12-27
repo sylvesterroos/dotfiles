@@ -18,7 +18,7 @@ in
       secretVariable = name: "${name}_secret";
 
       configuration = {
-        terraform.required_providers.pocketid.source = "trozz/pocketid";
+        terraform.required_providers.pocketid.source = "pocket-id/pocketid";
         provider.pocketid.base_url = "http://127.0.0.1:${toString config.services.pocket-id.settings.PORT}";
         resource = lib.filterAttrs (_: resources: resources != { }) {
           pocketid_group = lib.mapAttrs (name: group: {
@@ -58,8 +58,7 @@ in
         }) (lib.filterAttrs (_: client: client.existing) cfg.clients);
       };
 
-      # Stable's provider sends the client ID in a field Pocket ID 2 ignores.
-      plugins = _: [ mv.tip.terraform-providers.trozz_pocketid ];
+      plugins = _: [ mv.tip.terraform-providers.pocket-id_pocketid ];
     in
     {
       options.my.pocket-id = {
