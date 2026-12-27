@@ -32,6 +32,15 @@
       reason = "devenv 2.4.0's bundled Nix 2.35 does not compile against the libgit2 2.0.0 that nixComponents_git now overrides";
       upstream = "https://github.com/NixOS/nixpkgs/pull/607650";
     };
+    proton-vpn = {
+      rev = "fe13242281a6";
+      packages = [
+        "proton-vpn"
+        "proton-vpn-cli"
+      ];
+      reason = "proton-vpn 4.22.0 fails pythonMetadataCheckPhase because its wheel is named proton-vpn-gtk-app; keep the GUI and CLI on matching package sets";
+      upstream = "https://github.com/NixOS/nixpkgs/pull/607213";
+    };
   };
 
   # Upstream fixes the `pins` overlay adds to a package, named by its
