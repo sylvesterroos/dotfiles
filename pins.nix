@@ -26,6 +26,12 @@
       packages = [ "copyparty" ];
       reason = "Pillow 13, backported to 26.05, rejects Image.fromarray modes that pillow-jpls and imageio still pass, so both fail their tests";
     };
+    devenv = {
+      rev = "fe13242281a6";
+      packages = [ "devenv" ];
+      reason = "devenv 2.4.0's bundled Nix 2.35 does not compile against the libgit2 2.0.0 that nixComponents_git now overrides";
+      upstream = "https://github.com/NixOS/nixpkgs/pull/607650";
+    };
   };
 
   # Upstream fixes the `pins` overlay adds to a package, named by its
