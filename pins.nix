@@ -41,6 +41,12 @@
       reason = "proton-vpn 4.22.0 fails pythonMetadataCheckPhase because its wheel is named proton-vpn-gtk-app; keep the GUI and CLI on matching package sets";
       upstream = "https://github.com/NixOS/nixpkgs/pull/607213";
     };
+    libreoffice = {
+      rev = "cdaea047fcab";
+      packages = [ "libreoffice-qt" ];
+      reason = "the current libreoffice-qt 26.8.3.1 output is not cached; use the latest successful Hydra build of the same version";
+      upstream = "https://hydra.nixos.org/build/358590469";
+    };
   };
 
   # Upstream fixes the `pins` overlay adds to a package, named by its
