@@ -47,6 +47,8 @@
 
           push.autoSetupRemote = true;
 
+          checkout.workers = 0;
+
           rerere.enabled = true;
           merge.conflictStyle = "zdiff3";
 
