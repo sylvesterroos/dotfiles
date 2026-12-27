@@ -55,6 +55,18 @@
   },
   "show_edit_predictions": true,
   "agent": {
+    "default_model": {
+      "provider": "openrouter",
+      "model": "~deepseek/deepseek-flash-latest",
+      "enable_thinking": true,
+      "effort": "high"
+    },
+    "inline_assistant_model": {
+      "provider": "openrouter",
+      "model": "~deepseek/deepseek-flash-latest",
+      "enable_thinking": false
+    },
+    "enable_feedback": false,
     "sandbox_permissions": {
       "allow_all_hosts": true
     },
@@ -109,16 +121,6 @@
     },
     "play_sound_when_agent_done": "always",
     "default_profile": "write",
-    "inline_assistant_model": {
-      "provider": "opencode",
-      "model": "go/deepseek-v4-flash",
-    },
-    "default_model": {
-      "effort": "max",
-      "enable_thinking": true,
-      "provider": "opencode",
-      "model": "go/deepseek-v4-flash",
-    },
     "commit_message_model": {
       "provider": "openrouter",
       "model": "~deepseek/deepseek-flash-latest",
