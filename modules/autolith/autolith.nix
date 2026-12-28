@@ -41,26 +41,104 @@ in
     { lib, pkgs, ... }:
     let
       launcher = "%h/.nix-profile/bin/autolith";
-      # A server already running, for example from the CLI, satisfies the
-      # unit without spawning a second one.
-      startScript = pkgs.writeShellScript "autolith-start" ''
+      lifecycleScript = pkgs.writeShellScript "autolith-lifecycle" ''
         set -eu
-        launcher=$1
-        shift
-        # Autolith holds server.lock with an fcntl record lock.
-        lock="''${XDG_STATE_HOME:-$HOME/.local/state}/''${AUTOLITH_DIRECTORY_NAME:-autolith}/world/endpoints/server.lock"
-        if [ -e "$lock" ] && ! ${lib.getExe' pkgs.util-linux "flock"} --nonblock --fcntl "$lock" true; then
-          exit 0
+        operation=$1
+        launcher=$2
+        endpoints="''${XDG_STATE_HOME:-$HOME/.local/state}/''${AUTOLITH_DIRECTORY_NAME:-autolith}/world/endpoints"
+        lock="$endpoints/server.lock"
+        record="$endpoints/systemd-launcher"
+        gcRoot="$endpoints/systemd-launcher.gc-root"
+        temporary=
+
+        serverRunning() {
+          [ -e "$lock" ] && ! ${lib.getExe' pkgs.util-linux "flock"} --nonblock --fcntl "$lock" true
+        }
+
+        clearLauncher() {
+          ${lib.getExe' pkgs.coreutils "rm"} -f "$record" "$gcRoot"
+        }
+
+        trap '[ -z "$temporary" ] || ${lib.getExe' pkgs.coreutils "rm"} -f "$temporary"' EXIT
+
+        case "$operation" in
+          start)
+            # A server already running, for example from the CLI, satisfies the
+            # unit without spawning a second one. Autolith holds server.lock
+            # with an fcntl record lock.
+            if serverRunning; then
+              exit 0
+            fi
+
+            # Stop through the same protocol version that started the server,
+            # even after the profile advances. Keep its closure alive until stop.
+            launcher=$(${lib.getExe' pkgs.coreutils "readlink"} -f "$launcher")
+            ${lib.getExe' pkgs.coreutils "mkdir"} -p "$endpoints"
+            case "$launcher" in
+              /nix/store/*)
+                ${lib.getExe' pkgs.nix "nix-store"} --realise "$launcher" --add-root "$gcRoot" --indirect >/dev/null
+                ;;
+            esac
+            temporary=$(${lib.getExe' pkgs.coreutils "mktemp"} "$record.XXXXXX")
+            printf '%s\n' "$launcher" >"$temporary"
+            ${lib.getExe' pkgs.coreutils "mv"} -f "$temporary" "$record"
+            temporary=
+            exec "$launcher" start
+            ;;
+          stop)
+            if ! serverRunning; then
+              clearLauncher
+              exit 0
+            fi
+            if [ -e "$record" ]; then
+              IFS= read -r launcher <"$record"
+              if [ ! -x "$launcher" ]; then
+                printf 'Recorded Autolith launcher is unavailable: %s\n' "$launcher" >&2
+                exit 1
+              fi
+            fi
+            "$launcher" stop
+            clearLauncher
+            ;;
+          *)
+            printf 'Usage: %s start|stop LAUNCHER\n' "$0" >&2
+            exit 64
+            ;;
+        esac
+      '';
+      restartScript = pkgs.writeShellScriptBin "autolith-restart" ''
+        set -eu
+        profile=''${AUTOLITH_COMMAND_NAME:-autolith}
+        if [ "$#" -gt 1 ]; then
+          printf 'Usage: autolith-restart [autolith|autolith-work]\n' >&2
+          exit 64
         fi
-        exec "$launcher" "$@"
+        if [ "$#" -eq 1 ]; then
+          profile=$1
+        fi
+        case "$profile" in
+          autolith | autolith-work) ;;
+          *)
+            printf 'Unknown Autolith profile: %s\n' "$profile" >&2
+            exit 64
+            ;;
+        esac
+
+        # The requester must be outside the service cgroup that restart stops.
+        unit="autolith-restart-$profile-$(${lib.getExe' pkgs.coreutils "date"} +%s)-$$"
+        ${lib.getExe' pkgs.systemd "systemd-run"} --user --collect --no-block \
+          --unit="$unit" --property=Type=oneshot \
+          ${lib.getExe' pkgs.systemd "systemctl"} --user restart "$profile.service"
+        printf 'Restart queued; inspect with: journalctl --user -u %s\n' "$unit"
       '';
     in
     {
       home.packages = [
         (pkgs.writeShellScriptBin "autolith-work" ''
-            AUTOLITH_DIRECTORY_NAME=autolith-work AUTOLITH_COMMAND_NAME=autolith-work \
-          exec autolith "$@"
+          AUTOLITH_DIRECTORY_NAME=autolith-work AUTOLITH_COMMAND_NAME=autolith-work \
+            exec autolith "$@"
         '')
+        restartScript
       ];
 
       # A server started from Ghostty can keep the terminal scope alive until
@@ -80,8 +158,8 @@ in
             # autolith.service starts without an ordering edge on the agent unit.
             "SSH_AUTH_SOCK=%t/ssh-agent"
           ];
-          ExecStart = "${startScript} ${launcher} start";
-          ExecStop = "${launcher} stop";
+          ExecStart = "${lifecycleScript} start ${launcher}";
+          ExecStop = "${lifecycleScript} stop ${launcher}";
           TimeoutStartSec = "60s";
           TimeoutStopSec = "10s";
         };
