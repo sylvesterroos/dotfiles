@@ -90,13 +90,15 @@ in
               clearLauncher
               exit 0
             fi
-            if [ -e "$record" ]; then
+              if [ ! -e "$record" ]; then
+                printf 'Autolith server has no recorded launcher; stop it with the launcher that started it.\n' >&2
+                exit 1
+              fi
               IFS= read -r launcher <"$record"
               if [ ! -x "$launcher" ]; then
                 printf 'Recorded Autolith launcher is unavailable: %s\n' "$launcher" >&2
                 exit 1
               fi
-            fi
             "$launcher" stop
             clearLauncher
             ;;
