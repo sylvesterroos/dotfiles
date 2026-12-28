@@ -9,13 +9,13 @@
 
 stdenvNoCC.mkDerivation {
   pname = "grill-me";
-  version = "1.0.8";
+  version = "1.1.2";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
-    rev = "v1.0.8";
-    hash = "sha256-XPBY/+2rEMFjb7LDEuLmRB6KKmWOGb8NNS7LJlBf6wM=";
+    rev = "v1.1.2";
+    hash = "sha256-XCBqNsk+4Y9HlsLNSWeb9/q1qowRrdt6BlAjhZlBXZU=";
   };
 
   dontBuild = true;
