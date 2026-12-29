@@ -17,7 +17,7 @@
 }:
 
 let
-  version = "0.8.2";
+  version = "0.9.0";
 
   runtimeLibs = [
     dbus
@@ -38,7 +38,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/ShayanAbbas1/dbdelve/releases/download/v${version}/dbdelve-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-3dU9VdTuWooDyLexl9dE3d2XBPL8dfMl+TLVCBcBy1M=";
+    hash = "sha256-npDawozGlQCUJgcWlWLoNNdjCB9qiAaFAjqZaz9szqQ=";
   };
 
   dontBuild = true;
