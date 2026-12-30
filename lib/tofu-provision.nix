@@ -7,6 +7,7 @@
   plugins,
   configuration,
   credentials,
+  replaceProviders ? { },
 }:
 {
   inherit description;
@@ -18,7 +19,17 @@
       export ${variable}
     '') (builtins.attrNames credentials)}
     ln -sf ${pkgs.writeText "main.tf.json" (builtins.toJSON configuration)} main.tf.json
-    tofu init -input=false -upgrade
+    ${pkgs.lib.concatStrings (
+      pkgs.lib.mapAttrsToList (from: to: ''
+        if [ -f terraform.tfstate ]; then
+          tofu state replace-provider -auto-approve -lock-timeout=30s ${pkgs.lib.escapeShellArg from} ${pkgs.lib.escapeShellArg to}
+        fi
+      '') replaceProviders
+    )}
+    if ! tofu init -input=false -upgrade; then
+      rm -rf .terraform .terraform.lock.hcl
+      tofu init -input=false -upgrade
+    fi
     tofu apply -input=false -auto-approve
   '';
   serviceConfig = {
