@@ -133,7 +133,8 @@
   "buffer_font_family": "JetBrainsMono Nerd Font",
   "languages": {
     "Nix": {
-      "language_servers": ["nil", "!nixd"],
+      "language_servers": ["nib", "!nil", "!nixd", "..."],
+      "formatter": "language_server",
       "format_on_save": "on",
     },
     "Markdown": {

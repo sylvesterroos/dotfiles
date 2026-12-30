@@ -104,6 +104,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Nix language server and linter, with its Zed extension.
+    nib.url = "github:manic-systems/nib";
+
     # Rex terminal multiplexer: each Linux host runs the server, and the app on
     # macOS and Windows is the client.
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
