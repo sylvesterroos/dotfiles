@@ -58,7 +58,22 @@ in
         }) (lib.filterAttrs (_: client: client.existing) cfg.clients);
       };
 
-      plugins = _: [ mv.tip.terraform-providers.pocket-id_pocketid ];
+      # Server is still Pocket ID 2.19.x: provider 3.x targets the v3 /api/admin/* API.
+      # Hold the provider on the last v2 release (2.6.0) until Pocket ID server moves to v3.
+      pocketidProvider = mv.tip.terraform-providers.pocket-id_pocketid.overrideAttrs (old: {
+        version = "2.6.0";
+        src = mv.tip.fetchFromGitHub {
+          owner = "pocket-id";
+          repo = "terraform-provider-pocket-id";
+          rev = "v2.6.0";
+          hash = "sha256-9U8qTDNHooJUbRcYj1/nLyQJcShiEGAk86cBM3KECxI=";
+        };
+        vendorHash = "sha256-Xro8lh5wNsAyYQrM8zIbzcPPTIGE1x99jA3ZMXZXwyk=";
+        ldflags = map (flag: lib.replaceStrings [ "3.1.0" ] [ "2.6.0" ] flag) old.ldflags;
+        postInstall = lib.replaceStrings [ "3.1.0" ] [ "2.6.0" ] old.postInstall;
+      });
+
+      plugins = _: [ pocketidProvider ];
     in
     {
       options.my.pocket-id = {
@@ -171,6 +186,8 @@ in
             inherit pkgs plugins configuration;
             name = "pocket-id-provision";
             description = "Apply Pocket ID's declared groups and OIDC clients";
+            replaceProviders."registry.opentofu.org/trozz/pocketid" =
+              "registry.opentofu.org/pocket-id/pocketid";
             credentials = {
               POCKETID_API_TOKEN = config.sops.secrets."pocket-id/static_api_key".path;
             }
