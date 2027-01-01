@@ -48,23 +48,11 @@
 
       boot.zswap.enable = true;
 
-      # Workaround: the keyboard backlight stays off after resume because the
-      # EC backlight is exposed by both cros_kbd_led_backlight and
-      # framework-laptop-kmod. Remove when the driver/kmod restores it.
-      powerManagement = {
-        powerDownCommands = ''
-          for led in /sys/class/leds/*::kbd_backlight; do
-            [ -r "$led/brightness" ] || continue
-            cat "$led/brightness" > "/run/kbd-backlight-''${led##*/}" 2>/dev/null || true
-          done
-        '';
-        resumeCommands = ''
-          for state in /run/kbd-backlight-*::kbd_backlight; do
-            [ -r "$state" ] || continue
-            cat "$state" > "/sys/class/leds/''${state##*/kbd-backlight-}/brightness" 2>/dev/null || true
-          done
-        '';
-      };
+      # Only keep one LED driver for the EC keyboard backlight. Both
+      # framework_laptop and cros_kbd_led_backlight register it, and
+      # cros_kbd_led_backlight sets LED_CORE_SUSPENDRESUME, which rewrites its
+      # cached brightness over the EC's own lid-open restore on resume.
+      boot.blacklistedKernelModules = [ "cros_kbd_led_backlight" ];
 
       # The EC stores the limit; NixOS has no option, so reapply it each boot.
       systemd.services.framework-charge-limit = {
